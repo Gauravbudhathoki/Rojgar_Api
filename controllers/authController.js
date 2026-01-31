@@ -2,11 +2,10 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user");
 
-
 exports.register = async (req, res) => {
-  const { fullName, email, password } = req.body;
+  const { username, email, password } = req.body;
 
-  if (!fullName || !email || !password) {
+  if (!username || !email || !password) {
     return res.status(400).json({ message: "All fields are required" });
   }
 
@@ -19,9 +18,10 @@ exports.register = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     await User.create({
-      fullName,
+      username,
       email,
       password: hashedPassword,
+      profilePicture: "default-profile.png",
     });
 
     res.status(201).json({
@@ -31,8 +31,6 @@ exports.register = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
-
-
 
 exports.login = async (req, res) => {
   const { email, password } = req.body;
@@ -63,8 +61,9 @@ exports.login = async (req, res) => {
       token,
       user: {
         id: user._id,
-        fullName: user.fullName,
+        username: user.username,
         email: user.email,
+        profilePicture: user.profilePicture,
       },
     });
   } catch (error) {
